@@ -1,0 +1,145 @@
+import { Song, Artist } from '../../types';
+
+export const songs: Song[] = [
+  {
+    id: "song-9",
+    title: "Thittam Poda Theriyala",
+    movie: "Kolamaavu Kokila",
+    artist: "Anirudh Ravichander",
+    url: "/audio/Thittam Poda Theriyala.mp3",
+    cover: "/song-img/Thittam Poda Theriyala.jpeg",
+    duration: "4:32"
+  },
+  {
+    id: "song-10",
+    title: "Vari Vari",
+    movie: "Independent",
+    artist: "Dhee",
+    url: "/audio/Vari Vari.mp3",
+    cover: "/song-img/Vari Vari.jpeg",
+    duration: "4:15"
+  },
+  {
+    id: "song-11",
+    title: "Arabic Kuthu - Halamithi Habibo",
+    movie: "Beast",
+    artist: "Anirudh Ravichander, Jonita Gandhi",
+    url: "/audio/Arabic-Kuthu---Halamithi-Habibo-MassTamilan.so.mp3",
+    cover: "/song-img/Halamithi Habibo.png",
+    duration: "4:40"
+  },
+  {
+    id: "song-12",
+    title: "Vaathi Coming",
+    movie: "Master",
+    artist: "Gana Balachandar, Anirudh Ravichander",
+    url: "/audio/Vaathi-Coming-MassTamilan.io.mp3",
+    cover: "/song-img/master-tamil-2021.webp",
+    duration: "3:50"
+  },
+  {
+    id: "song-13",
+    title: "Kannaana Kanney",
+    movie: "Viswasam",
+    artist: "Sid Sriram",
+    url: "/audio/Kannaana-Kanney-MassTamilan.fm.mp3",
+    cover: "/song-img/viswasam-tamil-2019.webp",
+    duration: "4:30"
+  },
+  {
+    id: "song-14",
+    title: "Thalli Pogathey",
+    movie: "Achcham Yenbadhu Madamaiyada",
+    artist: "Sid Sriram, Aaryan Dinesh Kanagaratnam, Aparna Narayanan",
+    url: "/audio/Thalli-Pogathey.mp3",
+    cover: "/song-img/achcham-yenbadhu-madamaiyada-2016.webp",
+    duration: "4:30"
+  },
+  {
+    id: "song-15",
+    title: "Munbe Vaa",
+    movie: "Sillunu Oru Kadhal",
+    artist: "Naresh Iyer, Shreya Ghoshal",
+    url: "/audio/Munbe Vaa.mp3",
+    cover: "/song-img/sillunu-oru-kadhal-tamil-2006.webp",
+    duration: "6:12"
+  },
+  {
+    id: "song-16",
+    title: "Ninaithu Ninaithu Parthal",
+    movie: "7G Rainbow Colony",
+    artist: "Shreya Ghoshal",
+    url: "/audio/Ninaithu-Ninaithu-Parthal.mp3",
+    cover: "/song-img/Ninaithu Ninaithu Parthal.png",
+    duration: "4:30"
+  },
+  {
+    id: "song-17",
+    title: "Ovoru Pookalume",
+    movie: "Autograph",
+    artist: "K. S. Chithra",
+    url: "/audio/Ovoru-Pookalume.mp3",
+    cover: "/song-img/autograph-2004.webp",
+    duration: "5:00"
+  },
+  {
+    id: "song-18",
+    title: "Kannalanae Enadhu",
+    movie: "Bombay",
+    artist: "K. S. Chitra, A. R. Rahman",
+    url: "/audio/Kannalanae Enadhu.mp3",
+    cover: "/song-img/bombay-tamil-1995.webp",
+    duration: "5:57"
+  },
+  {
+    id: "song-19",
+    title: "Mannil Indha",
+    movie: "Keladi Kanmani",
+    artist: "S.P. Balasubrahmanyam, Ilaiyaraaja",
+    url: "/audio/Mannil Indha.mp3",
+    cover: "/song-img/keladi-kanmani-tamil-1990.webp",
+    duration: "4:30"
+  }
+];
+
+export const LIKES_KEY = "rythmix_liked_songs";
+
+export function getLikedSongIds(): string[] {
+  const stored = localStorage.getItem(LIKES_KEY);
+  return stored ? JSON.parse(stored) : [];
+}
+
+export function getSongsByArtist(artistName: string): Song[] {
+  if (!artistName) return songs;
+  return songs.filter(song => song.artist.toLowerCase().includes(artistName.toLowerCase()));
+}
+
+export function searchSongs(query: string): Song[] {
+  if (!query) return songs;
+  const cleanQuery = query.toLowerCase().trim();
+  return songs.filter(song => 
+    song.title.toLowerCase().includes(cleanQuery) || 
+    song.movie.toLowerCase().includes(cleanQuery) || 
+    song.artist.toLowerCase().includes(cleanQuery)
+  );
+}
+
+export function getArtistsList(): Artist[] {
+  const artistMap = new Map<string, Artist>();
+  
+  songs.forEach(song => {
+    if (!artistMap.has(song.artist)) {
+      artistMap.set(song.artist, {
+        name: song.artist,
+        avatar: song.cover,
+        songCount: 1
+      });
+    } else {
+      const artist = artistMap.get(song.artist)!;
+      artist.songCount += 1;
+      artistMap.set(song.artist, artist);
+    }
+  });
+  
+  return Array.from(artistMap.values());
+}
