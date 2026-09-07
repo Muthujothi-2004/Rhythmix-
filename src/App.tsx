@@ -22,9 +22,32 @@ import { ArtistSongsView } from './features/artists/components/ArtistSongsView';
 import { SongRowList } from './features/songs/components/SongRowList';
 import { PlayerBar } from './features/player/components/PlayerBar';
 import { MoodView } from './features/songs/components/MoodView';
+import { LoginPage } from './components/LoginPage';
+
+const AUTH_KEY = 'rythmix_username';
 
 export const App: React.FC = () => {
   const { playSong } = usePlayer();
+
+  // Auth State
+  const [loggedInUser, setLoggedInUser] = useState<string | null>(null);
+  const [authChecked, setAuthChecked] = useState(false);
+
+  useEffect(() => {
+    const stored = localStorage.getItem(AUTH_KEY);
+    setLoggedInUser(stored || null);
+    setAuthChecked(true);
+  }, []);
+
+  const handleLoginSuccess = (username: string) => {
+    setLoggedInUser(username);
+  };
+
+  const handleLogout = () => {
+    localStorage.removeItem(AUTH_KEY);
+    localStorage.removeItem('rythmix_password');
+    setLoggedInUser(null);
+  };
 
   // Navigation and Filter States
   const [currentView, setCurrentView] = useState<View>('home');
@@ -244,6 +267,14 @@ export const App: React.FC = () => {
     return null;
   };
 
+  // Show nothing until auth check completes
+  if (!authChecked) return null;
+
+  // Show login page if not logged in
+  if (!loggedInUser) {
+    return <LoginPage onLoginSuccess={handleLoginSuccess} />;
+  }
+
   return (
     <>
       <Preloader />
@@ -263,6 +294,8 @@ export const App: React.FC = () => {
           <TopBar
             searchQuery={searchQuery}
             onSearchChange={handleSearchChange}
+            username={loggedInUser}
+            onLogout={handleLogout}
           />
         }
         mobileNavBar={
