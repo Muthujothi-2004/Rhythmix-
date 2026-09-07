@@ -5,7 +5,7 @@ export const songs: Song[] = [
     id: "song-9",
     title: "Thittam Poda Theriyala",
     movie: "Kolamaavu Kokila",
-    artist: "Anirudh Ravichander",
+    artist: ["Anirudh"],
     url: "/audio/Thittam Poda Theriyala.mp3",
     cover: "/song-img/Thittam Poda Theriyala.jpeg",
     duration: "4:32"
@@ -14,7 +14,7 @@ export const songs: Song[] = [
     id: "song-10",
     title: "Vari Vari",
     movie: "Independent",
-    artist: "Dhee",
+    artist: ["Dhee"],
     url: "/audio/Vari Vari.mp3",
     cover: "/song-img/Vari Vari.jpeg",
     duration: "4:15"
@@ -23,7 +23,7 @@ export const songs: Song[] = [
     id: "song-11",
     title: "Arabic Kuthu - Halamithi Habibo",
     movie: "Beast",
-    artist: "Anirudh Ravichander, Jonita Gandhi",
+    artist: ["Anirudh", "Jonita Gandhi"],
     url: "/audio/Arabic-Kuthu---Halamithi-Habibo-MassTamilan.so.mp3",
     cover: "/song-img/Halamithi Habibo.png",
     duration: "4:40"
@@ -32,7 +32,7 @@ export const songs: Song[] = [
     id: "song-12",
     title: "Vaathi Coming",
     movie: "Master",
-    artist: "Gana Balachandar, Anirudh Ravichander",
+    artist: ["Anirudh"],
     url: "/audio/Vaathi-Coming-MassTamilan.io.mp3",
     cover: "/song-img/master-tamil-2021.webp",
     duration: "3:50"
@@ -41,7 +41,7 @@ export const songs: Song[] = [
     id: "song-13",
     title: "Kannaana Kanney",
     movie: "Viswasam",
-    artist: "Sid Sriram",
+    artist: ["Sid Sriram"],
     url: "/audio/Kannaana-Kanney-MassTamilan.fm.mp3",
     cover: "/song-img/viswasam-tamil-2019.webp",
     duration: "4:30"
@@ -50,7 +50,7 @@ export const songs: Song[] = [
     id: "song-14",
     title: "Thalli Pogathey",
     movie: "Achcham Yenbadhu Madamaiyada",
-    artist: "Sid Sriram, Aaryan Dinesh Kanagaratnam, Aparna Narayanan",
+    artist: ["Sid Sriram", "Aaryan Dinesh Kanagaratnam", "Aparna Narayanan"],
     url: "/audio/Thalli-Pogathey.mp3",
     cover: "/song-img/achcham-yenbadhu-madamaiyada-2016.webp",
     duration: "4:30"
@@ -59,7 +59,7 @@ export const songs: Song[] = [
     id: "song-15",
     title: "Munbe Vaa",
     movie: "Sillunu Oru Kadhal",
-    artist: "Naresh Iyer, Shreya Ghoshal",
+    artist: ["Naresh Iyer", "Shreya Ghoshal"],
     url: "/audio/Munbe Vaa.mp3",
     cover: "/song-img/sillunu-oru-kadhal-tamil-2006.webp",
     duration: "6:12"
@@ -68,7 +68,7 @@ export const songs: Song[] = [
     id: "song-16",
     title: "Ninaithu Ninaithu Parthal",
     movie: "7G Rainbow Colony",
-    artist: "Shreya Ghoshal",
+    artist: ["Shreya Ghoshal"],
     url: "/audio/Ninaithu-Ninaithu-Parthal.mp3",
     cover: "/song-img/Ninaithu Ninaithu Parthal.png",
     duration: "4:30"
@@ -77,7 +77,7 @@ export const songs: Song[] = [
     id: "song-17",
     title: "Ovoru Pookalume",
     movie: "Autograph",
-    artist: "K. S. Chithra",
+    artist: ["K. S. Chithra"],
     url: "/audio/Ovoru-Pookalume.mp3",
     cover: "/song-img/autograph-2004.webp",
     duration: "5:00"
@@ -86,7 +86,7 @@ export const songs: Song[] = [
     id: "song-18",
     title: "Kannalanae Enadhu",
     movie: "Bombay",
-    artist: "K. S. Chitra, A. R. Rahman",
+    artist: ["K. S. Chithra"],
     url: "/audio/Kannalanae Enadhu.mp3",
     cover: "/song-img/bombay-tamil-1995.webp",
     duration: "5:57"
@@ -95,7 +95,7 @@ export const songs: Song[] = [
     id: "song-19",
     title: "Mannil Indha",
     movie: "Keladi Kanmani",
-    artist: "S.P. Balasubrahmanyam, Ilaiyaraaja",
+    artist: ["S.P. Balasubrahmanyam"],
     url: "/audio/Mannil Indha.mp3",
     cover: "/song-img/keladi-kanmani-tamil-1990.webp",
     duration: "4:30"
@@ -111,35 +111,49 @@ export function getLikedSongIds(): string[] {
 
 export function getSongsByArtist(artistName: string): Song[] {
   if (!artistName) return songs;
-  return songs.filter(song => song.artist.toLowerCase().includes(artistName.toLowerCase()));
+
+  return songs.filter(song =>
+    song.artist.some(
+      artist =>
+        artist.toLowerCase() === artistName.toLowerCase()
+    )
+  );
 }
 
 export function searchSongs(query: string): Song[] {
   if (!query) return songs;
+
   const cleanQuery = query.toLowerCase().trim();
-  return songs.filter(song => 
-    song.title.toLowerCase().includes(cleanQuery) || 
-    song.movie.toLowerCase().includes(cleanQuery) || 
-    song.artist.toLowerCase().includes(cleanQuery)
+
+  return songs.filter(song =>
+    song.title.toLowerCase().includes(cleanQuery) ||
+    song.movie.toLowerCase().includes(cleanQuery) ||
+    song.artist.some(artist =>
+      artist.toLowerCase().includes(cleanQuery)
+    )
   );
 }
 
 export function getArtistsList(): Artist[] {
   const artistMap = new Map<string, Artist>();
-  
+
   songs.forEach(song => {
-    if (!artistMap.has(song.artist)) {
-      artistMap.set(song.artist, {
-        name: song.artist,
-        avatar: song.cover,
-        songCount: 1
-      });
-    } else {
-      const artist = artistMap.get(song.artist)!;
-      artist.songCount += 1;
-      artistMap.set(song.artist, artist);
-    }
+    song.artist.forEach(name => {
+      if (!artistMap.has(name)) {
+        artistMap.set(name, {
+          name,
+          avatar: song.cover,
+          songCount: 1
+        });
+      } else {
+        const artist = artistMap.get(name)!;
+
+        artist.songCount += 1;
+
+        artistMap.set(name, artist);
+      }
+    });
   });
-  
+
   return Array.from(artistMap.values());
 }

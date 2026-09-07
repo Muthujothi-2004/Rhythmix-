@@ -6,12 +6,14 @@ interface SongsGridProps {
   songsList: Song[];
   likedSongIds: string[];
   onLikeToggle: (id: string) => void;
+  onArtistSelect: (artistName: string) => void;
 }
 
 export const SongsGrid: React.FC<SongsGridProps> = ({ 
   songsList, 
   likedSongIds, 
-  onLikeToggle 
+  onLikeToggle,
+  onArtistSelect
 }) => {
   return (
     <div className="songs-grid">
@@ -23,6 +25,7 @@ export const SongsGrid: React.FC<SongsGridProps> = ({
           onLikeToggle={onLikeToggle}
           songsQueue={songsList}
           songIndex={idx}
+          onArtistSelect={onArtistSelect}
         />
       ))}
     </div>

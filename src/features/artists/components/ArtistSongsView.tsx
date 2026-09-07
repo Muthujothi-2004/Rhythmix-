@@ -8,6 +8,7 @@ interface ArtistSongsViewProps {
   songsList: Song[];
   likedSongIds: string[];
   onLikeToggle: (id: string) => void;
+  onArtistSelect: (artistName: string) => void;
 }
 
 export const ArtistSongsView: React.FC<ArtistSongsViewProps> = ({ 
@@ -15,7 +16,8 @@ export const ArtistSongsView: React.FC<ArtistSongsViewProps> = ({
   onBack, 
   songsList, 
   likedSongIds, 
-  onLikeToggle 
+  onLikeToggle,
+  onArtistSelect
 }) => {
   return (
     <div className="artist-songs-section">
@@ -40,6 +42,7 @@ export const ArtistSongsView: React.FC<ArtistSongsViewProps> = ({
         songsList={songsList}
         likedSongIds={likedSongIds}
         onLikeToggle={onLikeToggle}
+        onArtistSelect={onArtistSelect}
       />
     </div>
   );

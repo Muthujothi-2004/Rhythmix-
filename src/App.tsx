@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { View, Song, Artist } from './types';
 import { usePlayer } from './context/PlayerContext';
+import { Preloader } from './components/Preloader';
 import { 
   songs, 
   getLikedSongIds, 
@@ -71,9 +72,17 @@ export const App: React.FC = () => {
     setCurrentView('home');
   };
 
+  const handleArtistSelect = (artistName: string) => {
+    setSelectedArtist(artistName);
+    setCurrentView('artists');
+  };
+
   // Play featured track
   const handlePlayFeatured = () => {
-    const featuredIndex = songs.findIndex(s => s.id === 'song-1');
+    let featuredIndex = songs.findIndex(s => s.id === 'song-1');
+    if (featuredIndex === -1 && songs.length > 0) {
+      featuredIndex = 0; // Fallback to play the first song if song-1 is not found
+    }
     if (featuredIndex !== -1) {
       playSong(songs, featuredIndex);
     }
@@ -87,7 +96,7 @@ export const App: React.FC = () => {
       return songs.filter(song => 
         song.title.toLowerCase().includes(clean) || 
         song.movie.toLowerCase().includes(clean) || 
-        song.artist.toLowerCase().includes(clean)
+        song.artist.some(artist => artist.toLowerCase().includes(clean))
       );
     }
 
@@ -130,6 +139,7 @@ export const App: React.FC = () => {
               songsList={getFilteredSongs()}
               likedSongIds={likedSongIds}
               onLikeToggle={handleLikeToggle}
+              onArtistSelect={handleArtistSelect}
             />
           </div>
         </section>
@@ -155,6 +165,7 @@ export const App: React.FC = () => {
                 songsList={getSongsByArtist(selectedArtist)}
                 likedSongIds={likedSongIds}
                 onLikeToggle={handleLikeToggle}
+                onArtistSelect={handleArtistSelect}
               />
             )}
           </div>
@@ -206,6 +217,7 @@ export const App: React.FC = () => {
                 songsList={likedSongs}
                 likedSongIds={likedSongIds}
                 onLikeToggle={handleLikeToggle}
+                onArtistSelect={handleArtistSelect}
               />
             )}
           </div>
@@ -217,39 +229,43 @@ export const App: React.FC = () => {
   };
 
   return (
-    <Layout
-      sidebar={
-        <Sidebar
-          currentView={currentView}
-          onViewChange={(view) => {
-            setCurrentView(view);
-            setSelectedArtist(null);
-          }}
-          activeFilter={activeFilter}
-          onFilterChange={handleFilterChange}
+    <>
+      <Preloader />
+      <Layout
+        sidebar={
+          <Sidebar
+            currentView={currentView}
+            onViewChange={(view) => {
+              setCurrentView(view);
+              setSelectedArtist(null);
+            }}
+            activeFilter={activeFilter}
+            onFilterChange={handleFilterChange}
+          />
+        }
+        topBar={
+          <TopBar
+            searchQuery={searchQuery}
+            onSearchChange={handleSearchChange}
+          />
+        }
+        mobileNavBar={
+          <MobileNavBar
+            currentView={currentView}
+            onViewChange={(view) => {
+              setCurrentView(view);
+              setSelectedArtist(null);
+            }}
+          />
+        }
+      >
+        {renderContent()}
+        <PlayerBar
+          likedSongIds={likedSongIds}
+          onLikeToggle={handleLikeToggle}
+          onArtistSelect={handleArtistSelect}
         />
-      }
-      topBar={
-        <TopBar
-          searchQuery={searchQuery}
-          onSearchChange={handleSearchChange}
-        />
-      }
-      mobileNavBar={
-        <MobileNavBar
-          currentView={currentView}
-          onViewChange={(view) => {
-            setCurrentView(view);
-            setSelectedArtist(null);
-          }}
-        />
-      }
-    >
-      {renderContent()}
-      <PlayerBar
-        likedSongIds={likedSongIds}
-        onLikeToggle={handleLikeToggle}
-      />
-    </Layout>
+      </Layout>
+    </>
   );
 };

@@ -6,12 +6,14 @@ interface SongRowListProps {
   songsList: Song[];
   likedSongIds: string[];
   onLikeToggle: (id: string) => void;
+  onArtistSelect: (artistName: string) => void;
 }
 
 export const SongRowList: React.FC<SongRowListProps> = ({ 
   songsList, 
   likedSongIds, 
-  onLikeToggle 
+  onLikeToggle,
+  onArtistSelect
 }) => {
   if (songsList.length === 0) {
     return (
@@ -32,6 +34,7 @@ export const SongRowList: React.FC<SongRowListProps> = ({
           onLikeToggle={onLikeToggle}
           songsQueue={songsList}
           songIndex={idx}
+          onArtistSelect={onArtistSelect}
         />
       ))}
     </div>

@@ -5,11 +5,13 @@ import { usePlayer } from '../../../context/PlayerContext';
 interface PlayerBarProps {
   likedSongIds: string[];
   onLikeToggle: (id: string) => void;
+  onArtistSelect: (artistName: string) => void;
 }
 
 export const PlayerBar: React.FC<PlayerBarProps> = ({ 
   likedSongIds, 
-  onLikeToggle 
+  onLikeToggle,
+  onArtistSelect
 }) => {
   const {
     currentSong,
@@ -89,7 +91,24 @@ export const PlayerBar: React.FC<PlayerBarProps> = ({
         <div className="track-details">
           <h4 className="track-title">{currentSong?.title || 'Not Playing'}</h4>
           <span className="track-artist">
-            {currentSong ? `${currentSong.movie} • ${currentSong.artist}` : 'Select a song'}
+            {currentSong ? (
+              <>
+                {currentSong.movie} •{' '}
+                {currentSong.artist.map((name, idx) => (
+                  <React.Fragment key={name}>
+                    <span 
+                      className="artist-link"
+                      onClick={() => onArtistSelect(name)}
+                    >
+                      {name}
+                    </span>
+                    {idx < currentSong.artist.length - 1 && ', '}
+                  </React.Fragment>
+                ))}
+              </>
+            ) : (
+              'Select a song'
+            )}
           </span>
         </div>
         {currentSong && (

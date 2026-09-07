@@ -8,6 +8,7 @@ interface SongCardProps {
   onLikeToggle: (id: string) => void;
   songsQueue: Song[];
   songIndex: number;
+  onArtistSelect: (artistName: string) => void;
 }
 
 export const SongCard: React.FC<SongCardProps> = ({ 
@@ -15,7 +16,8 @@ export const SongCard: React.FC<SongCardProps> = ({
   isLiked, 
   onLikeToggle, 
   songsQueue, 
-  songIndex 
+  songIndex,
+  onArtistSelect
 }) => {
   const { currentSong, isPlaying, playSong, togglePlay } = usePlayer();
   const isCurrent = currentSong?.id === song.id;
@@ -71,7 +73,23 @@ export const SongCard: React.FC<SongCardProps> = ({
       </div>
       <div className="card-info">
         <h3 className="card-title">{song.title}</h3>
-        <span className="card-metadata">{song.movie} • {song.artist}</span>
+        <span className="card-metadata">
+          {song.movie} •{' '}
+          {song.artist.map((name, idx) => (
+            <React.Fragment key={name}>
+              <span 
+                className="artist-link"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onArtistSelect(name);
+                }}
+              >
+                {name}
+              </span>
+              {idx < song.artist.length - 1 && ', '}
+            </React.Fragment>
+          ))}
+        </span>
       </div>
     </div>
   );

@@ -2,7 +2,7 @@ export interface Song {
   id: string;
   title: string;
   movie: string;
-  artist: string;
+  artist: string[];
   url: string;
   cover: string;
   duration: string;

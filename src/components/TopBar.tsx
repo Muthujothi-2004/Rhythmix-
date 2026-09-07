@@ -23,7 +23,6 @@ export const TopBar: React.FC<TopBarProps> = ({ searchQuery, onSearchChange }) =
       </div>
       <div className="user-profile">
         <div className="avatar-gradient"></div>
-        <span className="user-name">Vasanth</span>
       </div>
     </header>
   );
