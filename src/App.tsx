@@ -5,10 +5,10 @@ import { Preloader } from './components/Preloader';
 import { 
   songs, 
   getLikedSongIds, 
+  getLikesKey,
   getArtistsList, 
   getSongsByArtist, 
-  getSongsByMood,
-  LIKES_KEY 
+  getSongsByMood
 } from './features/songs/songsData';
 import { Layout } from './components/Layout';
 import { Sidebar } from './components/Sidebar';
@@ -59,13 +59,18 @@ export const App: React.FC = () => {
   // Persistent Likes State
   const [likedSongIds, setLikedSongIds] = useState<string[]>([]);
 
-  // Load liked song IDs on mount
+  // Load liked song IDs whenever the logged-in user changes (per-user likes)
   useEffect(() => {
-    setLikedSongIds(getLikedSongIds());
-  }, []);
+    if (loggedInUser) {
+      setLikedSongIds(getLikedSongIds(loggedInUser));
+    } else {
+      setLikedSongIds([]);
+    }
+  }, [loggedInUser]);
 
-  // Sync likes with localStorage on change
+  // Sync likes with localStorage on change (per-user key)
   const handleLikeToggle = (songId: string) => {
+    if (!loggedInUser) return;
     setLikedSongIds(prev => {
       let updated;
       if (prev.includes(songId)) {
@@ -73,7 +78,7 @@ export const App: React.FC = () => {
       } else {
         updated = [...prev, songId];
       }
-      localStorage.setItem(LIKES_KEY, JSON.stringify(updated));
+      localStorage.setItem(getLikesKey(loggedInUser), JSON.stringify(updated));
       return updated;
     });
   };

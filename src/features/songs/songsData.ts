@@ -117,10 +117,15 @@ export const songs: Song[] = [
   }
 ];
 
-export const LIKES_KEY = "rythmix_liked_songs";
+// Per-user likes key — each account gets its own liked songs list
+export const LIKES_KEY = "rythmix_liked_songs"; // kept for backward compat reference
 
-export function getLikedSongIds(): string[] {
-  const stored = localStorage.getItem(LIKES_KEY);
+export function getLikesKey(username: string): string {
+  return `rythmix_liked_songs_${username.toLowerCase().trim()}`;
+}
+
+export function getLikedSongIds(username: string): string[] {
+  const stored = localStorage.getItem(getLikesKey(username));
   return stored ? JSON.parse(stored) : [];
 }
 
