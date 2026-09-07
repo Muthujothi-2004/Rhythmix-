@@ -14,7 +14,8 @@ export interface Artist {
   songCount: number;
 }
 
-export type View = 'home' | 'artists' | 'liked';
+export type View = 'home' | 'artists' | 'liked' | 'mood';
+export type Mood = 'sad' | 'happy' | 'love';
 
 export type RepeatState = 'off' | 'list' | 'track';
 

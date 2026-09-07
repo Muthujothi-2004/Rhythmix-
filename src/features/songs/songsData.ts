@@ -1,4 +1,19 @@
-import { Song, Artist } from '../../types';
+import { Song, Artist, Mood } from '../../types';
+
+// Mood tags map: song id -> moods
+export const songMoodTags: Record<string, Mood[]> = {
+  "song-9":  ["sad"],                     // Thittam Poda Theriyala - melancholic
+  "song-10": ["happy"],                   // Vari Vari - upbeat folk
+  "song-11": ["happy"],                   // Arabic Kuthu - party banger
+  "song-12": ["happy"],                   // Vaathi Coming - energetic
+  "song-13": ["sad", "love"],             // Kannaana Kanney - emotional love
+  "song-14": ["sad", "love"],             // Thalli Pogathey - heartbreak/love
+  "song-15": ["love"],                    // Munbe Vaa - romantic
+  "song-16": ["sad"],                     // Ninaithu Ninaithu Parthal - longing/sad
+  "song-17": ["love", "happy"],           // Ovoru Pookalume - sweet romantic
+  "song-18": ["love"],                    // Kannalanae Enadhu - beautiful love
+  "song-19": ["love", "sad"],             // Mannil Indha - nostalgic love
+};
 
 export const songs: Song[] = [
   {
@@ -156,4 +171,11 @@ export function getArtistsList(): Artist[] {
   });
 
   return Array.from(artistMap.values());
+}
+
+export function getSongsByMood(mood: Mood): Song[] {
+  return songs.filter(song => {
+    const moods = songMoodTags[song.id] ?? [];
+    return moods.includes(mood);
+  });
 }

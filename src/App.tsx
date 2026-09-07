@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, Song, Artist } from './types';
+import { View, Song, Artist, Mood } from './types';
 import { usePlayer } from './context/PlayerContext';
 import { Preloader } from './components/Preloader';
 import { 
@@ -7,6 +7,7 @@ import {
   getLikedSongIds, 
   getArtistsList, 
   getSongsByArtist, 
+  getSongsByMood,
   LIKES_KEY 
 } from './features/songs/songsData';
 import { Layout } from './components/Layout';
@@ -20,6 +21,7 @@ import { ArtistsGrid } from './features/artists/components/ArtistsGrid';
 import { ArtistSongsView } from './features/artists/components/ArtistSongsView';
 import { SongRowList } from './features/songs/components/SongRowList';
 import { PlayerBar } from './features/player/components/PlayerBar';
+import { MoodView } from './features/songs/components/MoodView';
 
 export const App: React.FC = () => {
   const { playSong } = usePlayer();
@@ -29,6 +31,7 @@ export const App: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [activeFilter, setActiveFilter] = useState<string>('all');
   const [selectedArtist, setSelectedArtist] = useState<string | null>(null);
+  const [activeMood, setActiveMood] = useState<Mood | null>(null);
 
   // Persistent Likes State
   const [likedSongIds, setLikedSongIds] = useState<string[]>([]);
@@ -222,6 +225,19 @@ export const App: React.FC = () => {
             )}
           </div>
         </section>
+      );
+    }
+
+    if (currentView === 'mood') {
+      return (
+        <MoodView
+          activeMood={activeMood}
+          onMoodSelect={setActiveMood}
+          songsList={activeMood ? getSongsByMood(activeMood) : []}
+          likedSongIds={likedSongIds}
+          onLikeToggle={handleLikeToggle}
+          onArtistSelect={handleArtistSelect}
+        />
       );
     }
 
